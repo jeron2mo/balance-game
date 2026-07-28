@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>여름 밸런스 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .progress {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #f5576c 100%);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+        .question-container {
+            margin-bottom: 50px;
+        }
+        .question {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 40px;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .choice-button {
+            padding: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: keep-all;
+            line-height: 1.4;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .choice-button:active {
+            transform: scale(0.98);
+        }
+        .button-a {
+            background: linear-gradient(135deg, #667eea 0%, #5568d3 100%);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        .button-a:hover {
+            background: linear-gradient(135deg, #7c8eef 0%, #6578db 100%);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+        }
+        .button-b {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+        }
+        .button-b:hover {
+            background: linear-gradient(135deg, #f5a3fd 0%, #f7728c 100%);
+            box-shadow: 0 15px 35px rgba(245, 87, 108, 0.6);
+        }
+        .button-emoji {
+            font-size: 32px;
+        }
+        .button-text {
+            font-size: 15px;
+        }
+        .end-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .end-message {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease;
+        }
+        .result-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .stats-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        .stat-label {
+            font-size: 15px;
+            color: #666;
+            font-weight: 600;
+        }
+        .stat-value {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .analysis-box {
+            background: linear-gradient(135deg, #667eea15 0%, #f5576c15 100%);
+            border-left: 4px solid #667eea;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .analysis-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .analysis-content {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+        .restart-button {
+            padding: 14px 35px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .question-screen {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+            .question {
+                font-size: 20px;
+                margin-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="question-screen" id="questionScreen">
+            <div class="progress" id="progress">1 / 20</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar" style="width: 5%;"></div>
+            </div>
+            <div class="question-container">
+                <div class="question" id="question">질문 로딩 중...</div>
+            </div>
+            <div class="buttons-container">
+                <button class="choice-button button-a" id="buttonA" onclick="nextQuestion('A')">
+                    <span class="button-emoji" id="emojiA"></span>
+                    <div class="button-text" id="textA">선택지 A</div>
+                </button>
+                <button class="choice-button button-b" id="buttonB" onclick="nextQuestion('B')">
+                    <span class="button-emoji" id="emojiB"></span>
+                    <div class="button-text" id="textB">선택지 B</div>
+                </button>
+            </div>
+        </div>
+        <div class="end-screen" id="endScreen">
+            <div class="end-message" id="endEmoji">☀️</div>
+            <div class="result-title" id="resultTitle">당신의 여름 스타일</div>
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-label">🏖️ 활동형</span>
+                    <span class="stat-value" id="activeCount">0표</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🧊 휴식형</span>
+                    <span class="stat-value" id="relaxCount">0표</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🌴 실외 선호</span>
+                    <span class="stat-value" id="outdoorCount">0표</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">❄️ 실내 선호</span>
+                    <span class="stat-value" id="indoorCount">0표</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">🎯 계획형</span>
+                    <span class="stat-value" id="planCount">0표</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">💭 즉흥형</span>
+                    <span class="stat-value" id="spontaneousCount">0표</span>
+                </div>
+            </div>
+            <div id="analysisContainer"></div>
+            <button class="restart-button" onclick="restart()">다시 시작하기</button>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            {
+                question: "해변에서 수영 vs 계곡에서 물놀이",
+                a: { text: "해변에서 수영", emoji: "🏊‍♂️", traits: ["active", "outdoor"] },
+                b: { text: "계곡에서 물놀이", emoji: "🏞️", traits: ["relax", "outdoor"] }
+            },
+            {
+                question: "에어컨 빵빵한 실내 vs 부채로 부치며 외출",
+                a: { text: "에어컨 빵빵한 실내", emoji: "❄️", traits: ["relax", "indoor"] },
+                b: { text: "부채로 부치며 외출", emoji: "🧧", traits: ["active", "outdoor"] }
+            },
+            {
+                question: "팥빙수 vs 초코파이 아이스크림",
+                a: { text: "팥빙수", emoji: "🍧", traits: ["relax", "spontaneous"] },
+                b: { text: "초코파이 아이스크림", emoji: "🍫", traits: ["relax", "plan"] }
+            },
+            {
+                question: "여름방학 숙제 한 번에 다하기 vs 조금씩 나눠서 하기",
+                a: { text: "한 번에 다하기", emoji: "✍️", traits: ["active", "spontaneous"] },
+                b: { text: "조금씩 나눠서 하기", emoji: "📅", traits: ["relax", "plan"] }
+            },
+            {
+                question: "해변에서 보는 해넘이 vs 산에서 보는 일출",
+                a: { text: "해변에서 보는 해넘이", emoji: "🌇", traits: ["relax", "outdoor"] },
+                b: { text: "산에서 보는 일출", emoji: "🌄", traits: ["active", "outdoor"] }
+            },
+            {
+                question: "모기한테 물려도 괜찮음 vs 모기 없는 여름이 최고",
+                a: { text: "모기한테 물려도 괜찮음", emoji: "🦟", traits: ["active", "outdoor"] },
+                b: { text: "모기 없는 여름이 최고", emoji: "🚫", traits: ["relax", "indoor"] }
+            },
+            {
+                question: "시원한 냉면 vs 뜨끈한 삼계탕",
+                a: { text: "시원한 냉면", emoji: "🍜", traits: ["relax", "indoor"] },
+                b: { text: "뜨끈한 삼계탕", emoji: "🍲", traits: ["active", "indoor"] }
+            },
+            {
+                question: "수영장에서 여유롭게 vs 물총 싸움하며 신나게",
+                a: { text: "수영장에서 여유롭게", emoji: "🏊", traits: ["relax", "indoor"] },
+                b: { text: "물총 싸움하며 신나게", emoji: "🔫", traits: ["active", "outdoor"] }
+            },
+            {
+                question: "여름방학 국내여행 vs 여름방학 외국여행",
+                a: { text: "국내여행", emoji: "🚗", traits: ["plan", "outdoor"] },
+                b: { text: "외국여행", emoji: "✈️", traits: ["plan", "outdoor"] }
+            },
+            {
+                question: "매미 울음소리 듣기 vs 시원한 빗소리 듣기",
+                a: { text: "매미 울음소리 듣기", emoji: "🦗", traits: ["active", "outdoor"] },
+                b: { text: "시원한 빗소리 듣기", emoji: "🌧️", traits: ["relax", "indoor"] }
+            },
+            {
+                question: "계획적인 여름휴가 vs 즉흥적인 여름휴가",
+                a: { text: "계획적인 여름휴가", emoji: "📋", traits: ["plan"] },
+                b: { text: "즉흥적인 여름휴가", emoji: "🎲", traits: ["spontaneous"] }
+            },
+            {
+                question: "캠핑장에서 텐트 vs 호텔에서 편안하게",
+                a: { text: "캠핑장에서 텐트", emoji: "⛺", traits: ["active", "outdoor", "spontaneous"] },
+                b: { text: "호텔에서 편안하게", emoji: "🏨", traits: ["relax", "indoor", "plan"] }
+            },
+            {
+                question: "바다 낚시 vs 계곡 다이빙",
+                a: { text: "바다 낚시", emoji: "🎣", traits: ["relax", "outdoor"] },
+                b: { text: "계곡 다이빙", emoji: "🤿", traits: ["active", "outdoor"] }
+            },
+            {
+                question: "여름밤 불꽃놀이 보기 vs 여름밤 영화보기",
+                a: { text: "여름밤 불꽃놀이 보기", emoji: "🎆", traits: ["active", "outdoor"] },
+                b: { text: "여름밤 영화보기", emoji: "🎬", traits: ["relax", "indoor"] }
+            },
+            {
+                question: "워터파크에서 하루종일 vs 카페에서 하루종일",
+                a: { text: "워터파크에서 하루종일", emoji: "🎢", traits: ["active", "outdoor"] },
+                b: { text: "카페에서 하루종일", emoji: "☕", traits: ["relax", "indoor"] }
+            },
+            {
+                question: "여름 축제 참여하기 vs 집에서 넷플릭스", 
+                a: { text: "여름 축제 참여하기", emoji: "🎪", traits: ["active", "outdoor", "spontaneous"] },
+                b: { text: "집에서 넷플릭스", emoji: "📺", traits: ["relax", "indoor", "plan"] }
+            },
+            {
+                question: "일찍 일어나서 아침 조깅 vs 늦잠 자고 여유롭게",
+                a: { text: "일찍 일어나서 아침 조깅", emoji: "🏃", traits: ["active", "plan"] },
+                b: { text: "늦잠 자고 여유롭게", emoji: "😴", traits: ["relax", "spontaneous"] }
+            },
+            {
+                question: "친구들과 왁자지껄 여행 vs 혼자 조용히 힐링여행",
+                a: { text: "친구들과 왁자지껄 여행", emoji: "👫", traits: ["active", "spontaneous"] },
+                b: { text: "혼자 조용히 힐링여행", emoji: "🧘", traits: ["relax", "plan"] }
+            },
+            {
+                question: "예약 필수 맛집 탐방 vs 발길 닿는 대로 맛집 탐방",
+                a: { text: "예약 필수 맛집 탐방", emoji: "📝", traits: ["plan", "indoor"] },
+                b: { text: "발길 닿는 대로 맛집 탐방", emoji: "🚶", traits: ["spontaneous", "outdoor"] }
+            },
+            {
+                question: "여름 다이어트 성공 vs 여름 보양식 챙겨먹기",
+                a: { text: "여름 다이어트 성공", emoji: "💪", traits: ["active", "plan"] },
+                b: { text: "여름 보양식 챙겨먹기", emoji: "🍗", traits: ["relax", "spontaneous"] }
+            }
+        ];
+
+        let currentQuestion = 0;
+        let counts = {
+            active: 0,
+            relax: 0,
+            outdoor: 0,
+            indoor: 0,
+            plan: 0,
+            spontaneous: 0
+        };
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progress').textContent = `${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('emojiA').textContent = q.a.emoji;
+            document.getElementById('textA').textContent = q.a.text;
+            document.getElementById('emojiB').textContent = q.b.emoji;
+            document.getElementById('textB').textContent = q.b.text;
+        }
+
+        function nextQuestion(choice) {
+            const q = questions[currentQuestion];
+            const selected = choice === 'A' ? q.a : q.b;
+
+            selected.traits.forEach(trait => {
+                counts[trait]++;
+            });
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('questionScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+
+            document.getElementById('activeCount').textContent = `${counts.active}표`;
+            document.getElementById('relaxCount').textContent = `${counts.relax}표`;
+            document.getElementById('outdoorCount').textContent = `${counts.outdoor}표`;
+            document.getElementById('indoorCount').textContent = `${counts.indoor}표`;
+            document.getElementById('planCount').textContent = `${counts.plan}표`;
+            document.getElementById('spontaneousCount').textContent = `${counts.spontaneous}표`;
+
+            // 스타일 판정
+            const style1 = counts.active >= counts.relax ? '활동형' : '휴식형';
+            const style2 = counts.outdoor >= counts.indoor ? '실외파' : '실내파';
+            const style3 = counts.plan >= counts.spontaneous ? '계획형' : '즉흥형';
+
+            let emoji = '☀️';
+            let title = `${style1} · ${style2} · ${style3}`;
+
+            const analysisContainer = document.getElementById('analysisContainer');
+            analysisContainer.innerHTML = '';
+
+            const combos = {
+                "활동형_실외파_계획형": {
+                    emoji: "🏃‍♂️🌞",
+                    title: "완벽한 여름 액티비티 플래너",
+                    desc: "당신은 미리 계획을 세우고 야외에서 신나게 여름을 즐기는 타입입니다! 캠핑, 등산, 워터파크까지 알차게 계획해서 다니는 여름 마스터네요."
+                },
+                "활동형_실외파_즉흥형": {
+                    emoji: "🔥🏖️",
+                    title: "자유로운 여름 모험가",
+                    desc: "계획 없이 떠나는 즉흥 여행이 진리! 햇살 아래서 몸을 움직이며 즉흥적으로 여름을 만끽하는 타입입니다."
+                },
+                "활동형_실내파_계획형": {
+                    emoji: "🏋️📅",
+                    title: "체계적인 실내 활동가",
+                    desc: "실내에서도 활발하게! 계획을 세워서 운동이나 액티비티를 즐기는 알찬 여름을 보내는 타입입니다."
+                },
+                "활동형_실내파_즉흥형": {
+                    emoji: "🎮⚡",
+                    title: "에너지 넘치는 자유인",
+                    desc: "실내에서도 가만히 있지 못하는 에너자이저! 즉흥적으로 재미있는 걸 찾아다니는 타입입니다."
+                },
+                "휴식형_실외파_계획형": {
+                    emoji: "🌅🧘",
+                    title: "여유로운 야외 힐러",
+                    desc: "야외에서 계획적으로 힐링하는 타입! 노을 보기, 낚시하기 등 여유로운 야외 활동을 즐깁니다."
+                },
+                "휴식형_실외파_즉흥형": {
+                    emoji: "🌊💤",
+                    title: "느긋한 자연인",
+                    desc: "자연 속에서 즉흥적으로 쉬는 걸 좋아하는 타입! 계획 없이 발길 닿는 대로 힐링 여행을 떠납니다."
+                },
+                "휴식형_실내파_계획형": {
+                    emoji: "🏠📖",
+                    title: "완벽한 방콕 플래너",
+                    desc: "집에서 계획적으로 편안한 여름을 보내는 타입! 넷플릭스, 독서, 카페 투어까지 알차게 계획합니다."
+                },
+                "휴식형_실내파_즉흥형": {
+                    emoji: "😴🍦",
+                    title: "여유만점 게으름뱅이",
+                    desc: "계획도 없이 그냥 편하게 쉬는 게 최고! 에어컨 아래서 아이스크림 먹으며 여름을 나는 타입입니다."
+                }
+            };
+
+            const key = `${style1}_${style2}_${style3}`;
+            const result = combos[key];
+
+            document.getElementById('endEmoji').textContent = result.emoji;
+            document.getElementById('resultTitle').textContent = result.title;
+
+            const box = document.createElement('div');
+            box.className = 'analysis-box';
+            box.innerHTML = `
+                <div class="analysis-title">💡 당신의 여름 분석</div>
+                <div class="analysis-content">${result.desc}</div>
+            `;
+            analysisContainer.appendChild(box);
+        }
+
+        function restart() {
+            currentQuestion = 0;
+            counts = {
+                active: 0,
+                relax: 0,
+                outdoor: 0,
+                indoor: 0,
+                plan: 0,
+                spontaneous: 0
+            };
+            document.getElementById('questionScreen').style.display = 'block';
+            document.getElementById('endScreen').style.display = 'none';
+            loadQuestion();
+        }
+
+        // 초기 로드
+        loadQuestion();
+    </script>
+</body>
+</html>
